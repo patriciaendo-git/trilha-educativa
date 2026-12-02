@@ -193,12 +193,13 @@ Uma eclâmpsia (O15) que começou durante a internação já entraria como predi
 é menor que o dos diagnósticos secundários, mas existe. Vale citar como limitação.
 
 ### Base de modelagem (`preparar_base_modelo.py`)
-Gera `saida_sih/base_modelo_uti.parquet`: **63.291 linhas × 19 colunas**, sem nenhum valor ausente.
+Gera `saida_sih/base_modelo_uti.parquet`: **63.291 linhas × 21 colunas**, sem nenhum valor ausente.
 O nome do arquivo ficou da versão anterior. O alvo agora é `desfecho_grave`.
 
 | Coluna | Tipo | Conteúdo |
 |---|---|---|
 | `N_AIH`, `dt_inter` | identificação | **Não usar como preditor** |
+| `cnes`, `munic_mov` | texto | Hospital (CNES, 7 dígitos) e município do hospital. **Não usar como preditor** |
 | `ano`, `mes` | inteiro | Ano e mês da internação |
 | `idade` | inteiro | Idade em anos (10–55) |
 | `faixa_etaria` | categoria | 10–19 / 20–34 / 35–55 |
@@ -277,11 +278,37 @@ A referência de AUC-PR (o que se obteria ao acaso) é a prevalência no teste, 
 
 ---
 
+## 7c. Recorte do CISAM (CNES 2711613)
+
+`preparar_base_modelo.py` também grava `saida_sih/base_modelo_uti_cisam.parquet`, só com as
+internações do **Centro Integrado de Saúde Amaury de Medeiros (CISAM), Recife**: **5.910 casos ×
+21 colunas** (as mesmas colunas da base completa).
+
+| Item | CISAM |
+|---|---|
+| Grupo | O14 5.769 · O15 110 · O11 31 |
+| Subtipo O14 | O14.1 3.855 · O14.0 1.280 · O14.9 663 |
+| Casos por ano | 300 a 319 (2016–2018), 705 a 1.006 (2019–2022), 436 a 620 (2023–2025) |
+| Município de residência | Recife 1.494, Olinda 1.125, Paulista 528, Jaboatão 276 (top 4) |
+| `uti` | **0** (`MARCA_UTI = 00` e `VAL_UTI = 0` em todas as AIHs) |
+| `obito` | **1** |
+| `desfecho_grave` | **1 caso (0,02%)** |
+| Transferências excluídas antes (`COBRANCA` 31) | 57 |
+
+**Consequência:** no CISAM, `desfecho_grave` quase não ocorre. O hospital não registra diárias de
+UTI nas AIHs de pré-eclâmpsia, e os casos que precisam de UTI provavelmente **são transferidos**.
+Essas transferências foram excluídas na seção 5. **Não é possível treinar o modelo de UTI ou
+óbito só com o CISAM.** Para estudar o CISAM, seria preciso outro desfecho, por exemplo a própria
+transferência (o que exige reincluir `COBRANCA` 31/32 para esse recorte), o tempo de permanência,
+ou o desfecho fetal/neonatal (`COBRANCA` 63–65).
+
+---
+
 ## 8. Atributos descartados
 
-Decisão do projeto: **o hospital não é variável de interesse.**
+Decisão do projeto: **o hospital não é variável de interesse como preditor.** Desde 02/12/2026, `CNES` e `MUNIC_MOV` voltam à base de modelagem como colunas de identificação (`cnes`, `munic_mov`), para filtrar hospitais (por exemplo, o CISAM, CNES 2711613) e para estudar o hospital como confundidor. Não entram nos modelos.
 
-- **Hospital e gestão:** `CNES`, `CGC_HOSP`, `CNPJ_MANT`, `NATUREZA`, `NAT_JUR`, `GESTAO`, `GESTOR_*`, `MUNIC_MOV`
+- **Hospital e gestão:** `CGC_HOSP`, `CNPJ_MANT`, `NATUREZA`, `NAT_JUR`, `GESTAO`, `GESTOR_*`
 - **Faturamento:** `VAL_*` (exceto `VAL_TOT`, se houver análise de custo), `US_TOT`, `RUBRICA`, `FINANC`, `FAEC_TP`, `REGCT`, `COMPLEX`
 - **Processamento e auditoria:** `ANO_CMPT`, `MES_CMPT`, `SEQUENCIA`, `REMESSA`, `SEQ_AIH5`, `NUM_PROC`, `CPF_AUT`, `AUD_JUST`, `SIS_JUST`, `UF_ZI`
 - **Quase vazios:** `INSTRU`, `NUM_FILHOS`, `CONTRACEP*` (2,4% preenchidos), `VINCPREV` (0%), `DIAGSEC4`–`DIAGSEC9`, `TPDISEC*`
@@ -317,6 +344,7 @@ uv pip install --python .venv "pysus>=2" pandas pyarrow
 .venv/bin/python sih_sindromes_hipertensivas_PE.py --teste   # só PE, jan/2016
 .venv/bin/python sih_sindromes_hipertensivas_PE.py           # completo
 .venv/bin/python preparar_base_modelo.py                     # base de modelagem
+.venv/bin/python preparar_base_modelo.py --publicar          # + CSV público da trilha (sem N_AIH, dt_inter, cnes, munic_mov)
 uv pip install --python .venv scikit-learn
 .venv/bin/python treinar_modelo_base.py                      # modelo de referência
 ```
@@ -330,6 +358,8 @@ uv pip install --python .venv scikit-learn
 - `sih_PE_O11_O15_2016_2025.csv`: base de análise
 - `resumo_por_ano.csv`: contagem por ano × grupo × posição do CID
 - `base_modelo_uti.parquet`: base de modelagem, só com os casos de pré-eclâmpsia e os preditores da admissão
+- `base_modelo_uti_cisam.parquet`: o mesmo, só com o CISAM (CNES 2711613)
+- `sophia-pre-eclampsia-sih-pe-2016-2025.csv` (com `--publicar`): versão pública da base de modelagem, publicada na trilha do dotLAB
 
 ---
 
@@ -347,3 +377,4 @@ uv pip install --python .venv scikit-learn
 | 02/12/2026 | Base de modelagem criada: 63.291 casos, preditores da admissão e desfecho `uti` |
 | 02/12/2026 | **Desfecho principal passa a ser `desfecho_grave` (UTI ou óbito)**: 7.872 casos (12,44%) |
 | 02/12/2026 | Modelo de referência: AUC-ROC 0,65 (logística, teste 2023–2025). O município domina, e `cid_principal` mudou de comportamento ao longo do tempo |
+| 02/12/2026 | `cnes` e `munic_mov` voltam à base de modelagem (identificação, não preditores). CISAM (CNES 2711613): 5.910 casos de pré-eclâmpsia, nenhum com UTI e 1 óbito na AIH |

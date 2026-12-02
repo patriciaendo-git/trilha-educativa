@@ -71,6 +71,7 @@ h2{font-size:22px;font-weight:700}
 .grupos{display:grid;gap:36px}
 .rec{display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;margin:0 0 12px;padding:12px 16px;border:1.5px dashed var(--dash);border-radius:10px}
 .rec.rec-fim{margin:12px 0 0}
+.rec + .rec{margin-top:-4px}
 .rec .rb{display:flex;align-items:center;gap:14px;min-width:0;flex:1 1 300px}
 .rec .ico{flex:none;width:40px;height:40px;border-radius:8px;background:var(--fg);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
 .rec b{display:block;font-size:15px}
@@ -161,6 +162,7 @@ const MATS = [
   {n:"6b", t:"Ética na pesquisa assistida por LLMs", d:"Riscos do uso de LLMs na pesquisa, o freio ético e um protocolo adaptado do curso CR835 (UnB).", tipo:"g", pdf:"pdfs/etica-na-pesquisa-com-llms.pdf", pag:10, ver:"Versão 1.1 · novembro de 2026"},
   {n:"base", proj:"ien", t:"Base de treino", d:"Dados simulados no formato do jogo, usados em todos os materiais deste bloco.", tipo:"p", pdf:"dados/isso-e-normal-base-de-treino.jsonl", info:"JSONL · 516 registros · setembro de 2026"},
   {n:"pe-base", proj:"pe", t:"Base de pré-eclâmpsia (SIH/SUS)", d:"Internações por pré-eclâmpsia de residentes de Pernambuco, 2016–2025. Dados públicos do DATASUS, sem o número da AIH e sem a data exata.", tipo:"p", pdf:"dados/sophia-pre-eclampsia-sih-pe-2016-2025.csv", info:"CSV · 63.291 internações · 17 colunas"},
+  {n:"pe-codigo", proj:"pe", ico:"py", t:"Código que gerou a base", d:"Os scripts em Python que baixam os arquivos do SIH com o PySUS, aplicam as regras da metodologia e montam a base de modelagem.", tipo:"p", links:[["Baixar do SIH","codigo/sih_sindromes_hipertensivas_PE.py"],["Montar a base","codigo/preparar_base_modelo.py"]], info:"Python · 2 scripts"},
   {n:"7", proj:"ien", t:"Preparar o ambiente", d:"Google Colab e Python: criar o notebook, carregar a base e organizar o trabalho.", tipo:"p", pdf:"pdfs/preparar-o-ambiente.pdf", pag:6, ver:"Versão 1.2 · novembro de 2026"},
   {n:"8", proj:"ien", t:"Conhecer os dados", d:"Descrever a base: tamanho, tipos de evento, campos e valores ausentes.", tipo:"p", pdf:"pdfs/conhecer-os-dados.pdf", pag:5, ver:"Versão 1.1 · novembro de 2026"},
   {n:"9", proj:"ien", t:"Perguntas aos dados", d:"O mapa das perguntas que os dados permitem responder, com engajamento, desempenho e os limites da base.", tipo:"p", pdf:"pdfs/perguntas-aos-dados.pdf", pag:9, ver:"Versão 1.1 · novembro de 2026"},
@@ -185,12 +187,16 @@ const MATS = [
 const GRUPOS = [
   {t:"Para começar", d:{ien:"Quem somos, o problema que o projeto estuda e como o jogo funciona.", pe:"Quem somos, o problema que o projeto estuda e de onde vêm os dados."}, ns:["1","2","2-apoio","3","3-apoio","pe-2","pe-3"]},
   {t:"Para pesquisar", d:"A pergunta de pesquisa, a busca e a leitura de artigos e a ética na pesquisa com pessoas e no uso de LLMs.", ns:["4","5","5-apoio","6","6b"]},
-  {t:"Para analisar os dados", d:{ien:"Do ambiente de trabalho à interpretação dos resultados, em Python, com a base de treino.", pe:"Da descrição da base à predição e à interpretação dos resultados, em Python, com a base do SIH."}, rec:{ien:"base", pe:"pe-base"}, rec2:{ien:"relatorio", pe:"pe-relatorio"}, ns:["7","8","9","10","11","12","13","14","pe-8","pe-9","pe-10","pe-11","pe-12","pe-13","pe-14"]},
+  {t:"Para analisar os dados", d:{ien:"Do ambiente de trabalho à interpretação dos resultados, em Python, com a base de treino.", pe:"Da descrição da base à predição e à interpretação dos resultados, em Python, com a base do SIH."}, rec:{ien:"base", pe:["pe-base","pe-codigo"]}, rec2:{ien:"relatorio", pe:"pe-relatorio"}, ns:["7","8","9","10","11","12","13","14","pe-8","pe-9","pe-10","pe-11","pe-12","pe-13","pe-14"]},
   {t:"Para escrever e apresentar", d:"Como transformar os resultados em texto, apresentá-los e escrever bons prompts.", ns:["15","16","17"]}
 ];
 /* ações de um material: PDF disponível (abre em nova aba) ou situação */
 function preencher(box, m){
-  if(m.pdf){
+  if(m.links){
+    box.innerHTML=`<div class="btns"></div><span class="meta2"></span>`;
+    m.links.forEach(([rot,href])=>{const a=document.createElement("a");a.className="btn pri";a.target="_blank";a.rel="noopener";a.href=href;a.innerHTML='<span></span> <span aria-hidden="true">↗</span>';a.firstChild.textContent=rot;a.setAttribute("aria-label",rot+": abrir o script em nova aba");box.querySelector(".btns").appendChild(a);});
+    box.querySelector(".meta2").textContent=m.info||"";
+  } else if(m.pdf){
     const v=(m.ver||"").match(/Versão\s*([\d.]+)/);
     box.innerHTML=`<div class="btns"><a class="btn pri" target="_blank" rel="noopener">Abrir <span aria-hidden="true">↗</span></a></div><span class="meta2"></span>`;
     box.querySelector(".meta2").textContent=m.info||(`PDF · ${m.pag} páginas`+(v?` · versão ${v[1]}`:""));
@@ -216,7 +222,7 @@ function desenha(p){
     sec.querySelector("h3").textContent=gr.t; sec.querySelector(".gh p").textContent=val(gr.d);
     box.appendChild(sec);
     const ul=sec.querySelector("ul");
-    const r1=val(gr.rec); if(r1) sec.insertBefore(faixa(MATS.find(m=>m.n===r1),"{ }"), ul);
+    const r1=val(gr.rec); if(r1) [].concat(r1).forEach(n=>{const mm=MATS.find(m=>m.n===n); sec.insertBefore(faixa(mm, mm.ico||"{ }"), ul);});
     gr.ns.filter(n=>!n.endsWith("-apoio")).map(n=>MATS.find(m=>m.n===n)).filter(m=>!m.proj||m.proj===p).forEach(m=>{
       const li=document.createElement("li"); li.className="mat"+(m.pdf?" on":"");
       li.innerHTML=`<div class="num"></div><div class="body"><h3></h3><p></p><div class="meta"><span class="chip"></span></div></div><div class="act"></div>`;
