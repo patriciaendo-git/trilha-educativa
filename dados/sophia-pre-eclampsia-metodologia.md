@@ -227,6 +227,56 @@ Isso precisa de uma tabela de correspondência da SES-PE, que ainda não foi obt
 
 ---
 
+## 7b. Modelo de referência (`treinar_modelo_base.py`)
+
+**Validação temporal:** treino com 2016–2022 (42.686 casos, 12,7% graves) e teste com
+2023–2025 (20.605 casos, 11,8% graves). Preditores: `idade`, `mes`, `raca_cor`, `carater`,
+`grupo`, `subtipo_o14`, `munic_res`, `cid_principal`, com e sem as `dx_*`.
+
+| Modelo | AUC-ROC | AUC-PR | Brier |
+|---|---:|---:|---:|
+| Regra: taxa por grupo | 0,528 | 0,137 | 0,103 |
+| Logística (sem dx) | **0,649** | 0,262 | 0,099 |
+| Boosting (sem dx) | 0,635 | 0,278 | 0,098 |
+| Logística (com dx) | 0,651 | 0,266 | 0,099 |
+| Boosting (com dx) | 0,637 | **0,282** | 0,098 |
+
+A referência de AUC-PR (o que se obteria ao acaso) é a prevalência no teste, 0,118.
+
+**Leitura:**
+- **O desempenho é modesto,** como já se esperava pela falta de preditores clínicos. O modelo
+  separa melhor que o acaso (a AUC-PR é mais que o dobro da prevalência), mas está longe de
+  servir para uso clínico.
+- **As comorbidades `dx_*` quase não acrescentam nada** (+0,002 a +0,004). Podem sair do modelo,
+  e com isso some o risco de vazamento que elas traziam.
+- **Concentração de risco:** os 10% de maior risco concentram 32% dos desfechos graves, com
+  taxa de 38% nesse grupo.
+- **Calibração ruim nos decis baixos:** o modelo prevê de 0,3% a 4% e o observado é de 5% a 13%.
+  Precisaria ser recalibrado antes de usar as probabilidades.
+
+**O que o modelo está aprendendo:**
+- **`munic_res` responde pela maior parte do poder preditivo** (queda de 0,115 na AUC quando
+  embaralhado). A taxa de desfecho grave vai de 3% a 57% entre municípios, e é estável no tempo
+  (correlação 0,875 entre treino e teste). O caso extremo é 261110 (Petrolina), com 48,7%
+  em 4.604 casos.
+  **Interpretação:** isso deve refletir onde a mulher é atendida e se esse hospital interna em
+  UTI por rotina (oferta de leitos, protocolo local), e não a gravidade clínica dela. O
+  município funciona como um substituto do hospital, que o projeto declarou irrelevante. Mas
+  aqui o hospital é um **confundidor** do desfecho.
+- **`cid_principal` inverteu de sentido entre os períodos.** Quando o CID de pré-eclâmpsia era
+  só secundário, a taxa de desfecho grave foi 4,4% no treino e 14,2% no teste. Quando era
+  principal, foi 14,4% e 11,0%. Isso indica mudança na forma de codificar a partir de 2023. O
+  modelo aprende a relação antiga e erra no teste (a importância por permutação dá −0,043).
+- O `subtipo_o14` vem em segundo lugar (0,035). Idade, raça/cor, caráter e mês contribuem pouco.
+
+**Próximos passos sugeridos:**
+1. Decidir como tratar `munic_res`: tirar, agrupar por GERES, ou assumir no texto que o modelo
+   mede "risco de desfecho grave dado o local de atendimento".
+2. Tirar `cid_principal`, ou modelar a mudança de codificação.
+3. Recalibrar (por exemplo, com regressão isotônica ou Platt usando os dados mais recentes).
+
+---
+
 ## 8. Atributos descartados
 
 Decisão do projeto: **o hospital não é variável de interesse.**
@@ -267,6 +317,8 @@ uv pip install --python .venv "pysus>=2" pandas pyarrow
 .venv/bin/python sih_sindromes_hipertensivas_PE.py --teste   # só PE, jan/2016
 .venv/bin/python sih_sindromes_hipertensivas_PE.py           # completo
 .venv/bin/python preparar_base_modelo.py                     # base de modelagem
+uv pip install --python .venv scikit-learn
+.venv/bin/python treinar_modelo_base.py                      # modelo de referência
 ```
 
 - O modo `--teste` grava `saida_sih/sih_2016_PE.parquet` só com janeiro. **Apague esse arquivo
@@ -294,3 +346,4 @@ uv pip install --python .venv "pysus>=2" pandas pyarrow
 | 02/12/2026 | **Transferências (`COBRANCA` 31/32) excluídas** |
 | 02/12/2026 | Base de modelagem criada: 63.291 casos, preditores da admissão e desfecho `uti` |
 | 02/12/2026 | **Desfecho principal passa a ser `desfecho_grave` (UTI ou óbito)**: 7.872 casos (12,44%) |
+| 02/12/2026 | Modelo de referência: AUC-ROC 0,65 (logística, teste 2023–2025). O município domina, e `cid_principal` mudou de comportamento ao longo do tempo |

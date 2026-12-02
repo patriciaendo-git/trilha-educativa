@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relatório da base de pré-eclâmpsia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: coluna de leitura única; cada seção = pergunta → figura interativa → leia assim → como fizemos */
+:root{
+  --marrom:#4A3638; --escuro:#160B05; --taupe:#A58B83; --coral:#EE8A6D; --lavanda:#E4DEE9;
+  --bg:#FFFFFF; --fg:#2B2022; --muted:#6E5F61; --line:#E9E3EC; --card:#F7F4F8; --card2:#F2EDF3;
+  --accent:#B85A3E; --mark:#EE8A6D; --grey:#C3BCBD; --code-bg:#2E2224; --code-fg:#F5EEF0; --onaccent:#FFFFFF;
+  --hero:#E4DEE9; --onhero:#4A3638;
+  --body:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono","DejaVu Sans Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1A1213; --fg:#F3ECEE; --muted:#BBAAAD; --line:#3A2E30; --card:#241A1B; --card2:#2D2123;
+  --accent:#F19E85; --mark:#EE8A6D; --grey:#6B5D5F; --code-bg:#0F0A0A; --code-fg:#F5EEF0; --onaccent:#1A1213;
+  --hero:#2D2123; --onhero:#F3ECEE; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1A1213; --fg:#F3ECEE; --muted:#BBAAAD; --line:#3A2E30; --card:#241A1B; --card2:#2D2123;
+  --accent:#F19E85; --mark:#EE8A6D; --grey:#6B5D5F; --code-bg:#0F0A0A; --code-fg:#F5EEF0; --onaccent:#1A1213;
+  --hero:#2D2123; --onhero:#F3ECEE; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6;margin:0}
+.hero{background:var(--hero);color:var(--onhero);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.2rem);padding-bottom:2rem}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.marca{display:flex;align-items:center;gap:.7rem}
+.marca img{width:56px;height:auto;background:#fff;border-radius:12px;padding:4px}
+.marca span{font-weight:600;font-size:.95rem;letter-spacing:.02em}
+h1{font-weight:800;font-size:clamp(1.9rem,5vw,2.9rem);line-height:1.05;margin:1rem 0 .7rem;text-wrap:balance;letter-spacing:-.02em}
+.hero p{max-width:62ch;margin:0;font-size:1.06rem}
+.aviso{margin-top:1.1rem;display:flex;gap:.6rem;align-items:flex-start;background:var(--bg);border-radius:12px;padding:.75rem 1rem;font-size:.95rem;max-width:66ch}
+.aviso b{color:var(--accent)}
+nav.abas{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.abas-in{display:flex;gap:.3rem;overflow-x:auto;padding-block:.55rem}
+nav.abas a{flex:none;font-weight:600;font-size:.9rem;color:var(--fg);text-decoration:none;border-radius:99px;padding:.35rem .9rem;border:1.5px solid transparent}
+nav.abas a:hover{border-color:var(--line)}
+nav.abas a[aria-current="page"]{background:var(--marrom);color:#fff}
+nav.abas a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+main{padding-block:1rem 4rem}
+section{padding-top:2.4rem;scroll-margin-top:4rem}
+section+section{border-top:1px solid var(--line);margin-top:2.4rem}
+.eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h2{font-weight:700;font-size:clamp(1.35rem,3.2vw,1.8rem);line-height:1.2;margin:.35rem 0 .8rem;text-wrap:balance}
+p{margin:.7rem 0;max-width:68ch}
+.pergunta{font-size:1.12rem;font-weight:500;border-left:4px solid var(--mark);padding:.1rem 0 .1rem 1rem;max-width:64ch}
+.fig{background:var(--card);border-radius:14px;padding:1.1rem 1.1rem .9rem;margin:1.1rem 0}
+.fig svg{display:block;width:100%;height:auto;overflow:visible}
+.legenda{font-size:.85rem;color:var(--muted);margin:.5rem 0 0}
+.controles{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-bottom:.8rem;font-size:.92rem}
+button.b{font:inherit;font-weight:600;font-size:.88rem;border-radius:8px;padding:.4rem .85rem;cursor:pointer;border:1.5px solid var(--fg);background:transparent;color:var(--fg)}
+button.b[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.leia{background:var(--card2);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0}
+.leia>b:first-child{display:block;font-weight:600;font-size:.95rem;margin-bottom:.2rem}
+.leia p{margin:.4rem 0}
+details{margin:1rem 0;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+summary{cursor:pointer;padding:.7rem 1rem;font-weight:600;font-size:.95rem;list-style:none;display:flex;justify-content:space-between;gap:1rem}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--mono);color:var(--accent)}
+details[open] summary::after{content:"–"}
+details .corpo{padding:0 1rem 1rem}
+pre{background:var(--code-bg);color:var(--code-fg);font-family:var(--mono);font-size:.8rem;line-height:1.55;border-radius:10px;padding:.9rem 1rem;overflow-x:auto;margin:.6rem 0}
+code{font-family:var(--mono);font-size:.86em;background:var(--card2);border-radius:4px;padding:.05em .3em}
+pre code{background:none;padding:0;font-size:inherit}
+.no-material{display:inline-block;font-size:.8rem;font-weight:600;color:var(--muted);border:1px dashed var(--grey);border-radius:99px;padding:.15rem .7rem;margin-top:.4rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin:1rem 0}
+.kpi{background:var(--card);border-radius:12px;padding:.8rem 1rem}
+.kpi b{display:block;font-size:1.65rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15;color:var(--marrom)}
+:root[data-theme="dark"] .kpi b{color:var(--fg)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .kpi b{color:var(--fg)}}
+.kpi span{font-size:.85rem;color:var(--muted)}
+.res{font-variant-numeric:tabular-nums;font-weight:700}
+.tbl{overflow-x:auto;margin:.8rem 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th{text-align:left;font-weight:600;border-bottom:2px solid var(--fg);padding:.45rem .6rem}
+td{border-bottom:1px solid var(--line);padding:.45rem .6rem;vertical-align:top;font-variant-numeric:tabular-nums}
+td.n,th.n{text-align:right}
+.passos{display:grid;gap:.5rem}
+.passo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2rem 1rem;align-items:center;text-align:left;font:inherit;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:.6rem .9rem;cursor:pointer}
+.passo[aria-pressed="true"]{border-color:var(--mark);background:var(--card2)}
+.passo b{font-weight:600}
+.passo .num{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);white-space:nowrap}
+.passo .bar{grid-column:1/-1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.passo .bar i{display:block;height:100%;background:var(--mark);border-radius:99px}
+.cel{cursor:pointer;font-weight:700;text-align:right}
+.cel[aria-pressed="true"]{outline:2px solid var(--mark);outline-offset:-2px}
+.slider-row{display:grid;grid-template-columns:minmax(120px,200px) 1fr 4.5rem;gap:.8rem;align-items:center;font-size:.92rem}
+.slider-row input{width:100%;accent-color:var(--accent)}
+.slider-row output{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+select{font:inherit;background:var(--bg);color:var(--fg);border:1.5px solid var(--line);border-radius:8px;padding:.3rem .5rem}
+@media (max-width:560px){.slider-row{grid-template-columns:1fr 4rem}.slider-row label{grid-column:1/-1}}
+.previa{margin-top:2rem;background:var(--card2);border-radius:12px;padding:.8rem 1rem;font-size:.95rem}
+footer{border-top:1px solid var(--line);padding-block:1.5rem 3rem;font-size:.85rem;color:var(--muted)}
+.min0{min-width:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="marca"><img alt="sophIA" src="data:image/png;base64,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"><span>Um projeto do dotLAB</span></div>
+  <h1>Relatório da base de pré-eclâmpsia</h1>
+  <p>Os resultados dos materiais do bloco <b>Para analisar os dados</b>, aplicados à base do SIH/SUS, passo a passo: a pergunta, a figura, como lê-la e o código que gerou cada resultado. Cada aba acompanha um material.</p>
+  <div class="aviso"><span aria-hidden="true">●</span><span><b>Dados reais e públicos.</b> São 63.291 internações por pré-eclâmpsia de residentes em Pernambuco no SUS, de 2016 a 2025, sem o número da AIH e sem a data exata. Os números descrevem registros de internação, que nem sempre contam toda a história clínica.</span></div>
+</div></header>
+
+<nav class="abas" aria-label="Materiais"><div class="wrap abas-in">
+  <a href="#conhecer" data-aba="conhecer">Conhecer os dados</a>
+  <a href="#perguntas" data-aba="perguntas">Perguntas aos dados</a>
+  <a href="#qualidade" data-aba="qualidade">Qualidade dos dados</a>
+  <a href="#prever" data-aba="prever">Prever o desfecho grave</a>
+  <a href="#graficos" data-aba="graficos">Gráficos</a>
+  <a href="#interpretar" data-aba="interpretar">Interpretar os resultados</a>
+</div></nav>
+
+<main class="wrap">
+<div class="aba" id="aba-conhecer">
+
+<section id="c-tamanho">
+  <div class="eyebrow">Conhecer os dados</div>
+  <h2>Tamanho e período</h2>
+  <p class="pergunta">Quantas internações a base tem, de que período, e como elas se distribuem no tempo?</p>
+  <div class="kpis">
+    <div class="kpi"><b>63.291</b><span>internações (linhas)</span></div>
+    <div class="kpi"><b>17</b><span>colunas</span></div>
+    <div class="kpi"><b>2016–2025</b><span>dez anos de internações</span></div>
+    <div class="kpi"><b>185</b><span>municípios de residência, todos os de Pernambuco</span></div>
+  </div>
+  <div class="fig">
+    <div class="controles" role="group" aria-label="Grupo de diagnóstico">
+      <button class="b" type="button" data-g="todos" aria-pressed="true">Todos</button>
+      <button class="b" type="button" data-g="O14" aria-pressed="false">O14 pré-eclâmpsia</button>
+      <button class="b" type="button" data-g="O11" aria-pressed="false">O11 sobreposta</button>
+      <button class="b" type="button" data-g="O15" aria-pressed="false">O15 eclâmpsia</button>
+    </div>
+    <svg id="g-ano" viewBox="0 0 760 280" role="img" aria-label="Internações por ano"></svg>
+    <p class="legenda" id="ano-leg">Cada barra conta as internações do ano. Escolha um grupo para ver só ele, com a escala ajustada.</p>
+  </div>
+  <div class="leia"><b>Leia assim</b>
+    <p>As internações sobem de 4.648 em 2016 para 7.266 em 2023. Escolha <b>O15</b>: 2016 se destaca, com 355 casos contra 97 a 198 nos outros anos, um pico que a metodologia atribui sobretudo a um único hospital. Escolha <b>O11</b>: de 17 casos em 2016 para 531 em 2022. Quando um código muda tanto de um ano para outro, a primeira suspeita é a forma de registrar, não a doença.</p></div>
+  <details><summary>Como fizemos</summary><div class="corpo">
+<pre><code>import pandas as pd
+url = "https://patriciaendo-git.github.io/trilha-educativa/dados/sophia-pre-eclampsia-sih-pe-2016-2025.csv"
+df = pd.read_csv(url)
+print(df.shape)                                  # (63291, 17)
+print(df["ano"].value_counts().sort_index())
+print(pd.crosstab(df["ano"], df["grupo"]))</code></pre>
+  </div></details>
+  <span class="no-material">No material: Abrir a base no Colab · Ao longo do tempo</span>
+</section>
+
+<section id="c-criacao">
+  <div class="eyebrow">Conhecer os dados</div>
+  <h2>Como a base foi criada</h2>
+  <p class="pergunta">De onde vieram as 63.291 internações, e quantos registros cada regra tirou?</p>
+  <div class="fig">
+    <div class="passos" id="passos"></div>
+    <p class="leia" id="passo-txt" aria-live="polite" style="margin:.8rem 0 0"></p>
+    <p class="legenda">Clique em cada etapa para ver a regra e o porquê. As barras estão na mesma escala, a partir do total de AIHs obstétricas.</p>
+  </div>
+  <div class="leia"><b>Leia assim</b>
+    <p>De mais de um milhão de AIHs de gestação, parto e puerpério, menos de 6% são casos de pré-eclâmpsia. As exclusões por limpeza são pequenas perto disso: o que mais pesa é a definição de caso. Por isso ela precisa estar escrita e justificada no método.</p></div>
+  <details><summary>Como fizemos</summary><div class="corpo">
+  <p>A base foi montada pelos scripts <code>sih_sindromes_hipertensivas_PE.py</code> e <code>preparar_base_modelo.py</code>, a partir dos arquivos RD do DATASUS. Todas as regras estão no arquivo de metodologia publicado com a base. Na trilha, você parte da base pronta.</p>
+  </div></details>
+  <span class="no-material">No material: Como a base foi criada</span>
+</section>
+
+<section id="c-tipos">
+  <div class="eyebrow">Conhecer os dados</div>
+  <h2>Tipos e ausentes</h2>
+  <p class="pergunta">O pandas leu cada coluna do jeito certo? Faltam valores?</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Tipo lido</th><th class="n">Colunas</th><th>Quais</th></tr></thead>
+    <tbody>
+      <tr><td><code>int64</code></td><td class="n">7</td><td><code>ano</code>, <code>mes</code>, <code>idade</code>, <code>munic_res</code>, <code>uti</code>, <code>obito</code>, <code>desfecho_grave</code></td></tr>
+      <tr><td><code>object</code> (texto)</td><td class="n">5</td><td><code>faixa_etaria</code>, <code>raca_cor</code>, <code>carater</code>, <code>grupo</code>, <code>subtipo_o14</code></td></tr>
+      <tr><td><code>bool</code></td><td class="n">5</td><td><code>cid_principal</code> e as quatro colunas <code>dx_</code></td></tr>
+    </tbody></table></div>
+  <p class="legenda">Em versões mais novas do pandas, as colunas de texto aparecem como <code>str</code>. Repare que <code>munic_res</code> é lida como número: é um código, e não faz sentido somar ou tirar média dele.</p>
+  <div class="fig">
+    <svg id="g-raca" viewBox="0 0 760 250" role="img" aria-label="Internações por raça/cor"></svg>
+    <p class="legenda">Internações por raça/cor. A barra de "Ignorado" é um valor ausente com nome.</p>
+  </div>
+  <div class="leia"><b>Leia assim</b>
+    <p><code>isna().sum()</code> dá zero: nenhuma célula vazia. Mas 16.894 internações, 27% da base, têm raça/cor "Ignorado". Para o pandas é uma categoria como outra; para a pesquisa, é informação que falta. O mesmo acontece com "O14 sem subtipo", em 2.702 internações.</p></div>
+  <details><summary>Como fizemos</summary><div class="corpo">
+<pre><code>print(df.dtypes.value_counts())
+print(df.isna().sum().sum())                     # 0
+print(df["raca_cor"].value_counts())</code></pre>
+  </div></details>
+  <span class="no-material">No material: Tipos e ausentes</span>
+</section>
+
+<section id="c-quem">
+  <div class="eyebrow">Conhecer os dados</div>
+  <h2>Quem são as mulheres</h2>
+  <p class="pergunta">Que idade elas têm, e de onde vêm?</p>
+  <div class="fig">
+    <svg id="g-idade" viewBox="0 0 760 270" role="img" aria-label="Internações por idade"></svg>
+    <p class="legenda">Internações por idade, em anos. Linha tracejada: média. Linha cheia: mediana. Passe o cursor sobre as barras para ver os valores.</p>
+  </div>
+  <div class="fig">
+    <div class="controles" role="group" aria-label="Quantos municípios mostrar">
+      <button class="b" type="button" data-m="5" aria-pressed="true">5 maiores</button>
+      <button class="b" type="button" data-m="15" aria-pressed="false">15 maiores</button>
+    </div>
+    <svg id="g-munic" viewBox="0 0 760 220" role="img" aria-label="Internações por município de residência"></svg>
+    <p class="legenda" id="munic-leg"></p>
+  </div>
+  <div class="leia"><b>Leia assim</b>
+    <p>A idade média é 27,5 anos, com desvio-padrão de 7,2, e metade das mulheres tem até 27 anos. A distribuição tem cauda à direita: poucas internações acima dos 40 anos. Nos municípios, a Região Metropolitana do Recife concentra a maior parte, e Petrolina, no Sertão, aparece em terceiro lugar. Guarde esse nome: ele volta na aba <b>Perguntas aos dados</b>.</p></div>
+  <details><summary>Como fizemos</summary><div class="corpo">
+<pre><code>print(df["idade"].describe().round(1))
+print(df["faixa_etaria"].value_counts(normalize=True).round(3))
+print(df["munic_res"].nunique())                 # 185
+print(df["munic_res"].value_counts().head(5))</code></pre>
+  <p>Os nomes dos municípios vêm da tabela de códigos do IBGE. Na base, o código tem 6 dígitos: o código do IBGE sem o último dígito, que é verificador.</p>
+  </div></details>
+  <span class="no-material">No material: Quem são as mulheres</span>
+</section>
+
+<section id="c-desfecho">
+  <div class="eyebrow">Conhecer os dados</div>
+  <h2>O desfecho</h2>
+  <p class="pergunta">Quantas internações terminaram em UTI ou óbito?</p>
+  <div class="kpis">
+    <div class="kpi"><b>7.872</b><span>com desfecho grave (12,4%)</span></div>
+    <div class="kpi"><b>7.855</b><span>com UTI</span></div>
+    <div class="kpi"><b>53</b><span>óbitos</span></div>
+    <div class="kpi"><b>99%</b><span>de internações de urgência</span></div>
+  </div>
+  <div class="fig">
+    <div class="tbl"><table>
+      <thead><tr><th></th><th class="n">Sem óbito</th><th class="n">Com óbito</th></tr></thead>
+      <tbody>
+        <tr><th>Sem UTI</th><td class="cel" tabindex="0" role="button" data-c="nenhum" aria-pressed="false">55.419</td><td class="cel" tabindex="0" role="button" data-c="obito_so" aria-pressed="false">17</td></tr>
+        <tr><th>Com UTI</th><td class="cel" tabindex="0" role="button" data-c="uti_so" aria-pressed="false">7.819</td><td class="cel" tabindex="0" role="button" data-c="uti_obito" aria-pressed="false">36</td></tr>
+      </tbody></table></div>
+    <p class="leia" id="cel-txt" aria-live="polite" style="margin:.6rem 0 0">Clique numa célula da tabela.</p>
+  </div>
+  <div class="leia"><b>Leia assim</b>
+    <p>O desfecho grave soma as três células de baixo e da direita: 7.819 + 36 + 17 = 7.872. É uma proporção baixa, 12,4%: um modelo que dissesse "ninguém vai para a UTI" acertaria 87,6% das vezes sem servir para nada. Esse desequilíbrio entre as classes volta no material <b>Prever o desfecho grave</b>.</p></div>
+  <details><summary>Como fizemos</summary><div class="corpo">
+<pre><code>print(pd.crosstab(df["uti"], df["obito"]))
+print(df[["uti", "obito", "desfecho_grave"]].sum())
+print(df["desfecho_grave"].mean().round(4))     # 0.1244
+print(df["carater"].value_counts())</code></pre>
+  </div></details>
+  <span class="no-material">No material: O desfecho · Uma coluna que quase não varia</span>
+</section>
+</div>
+
+<div class="aba" id="aba-perguntas" hidden>
+
+<section id="p-medidas">
+  <div class="eyebrow">Perguntas aos dados</div>
+  <h2>Taxa, risco relativo e razão de chances</h2>
+  <p class="pergunta">A eclâmpsia está associada a mais desfecho grave? Quanto mais?</p>
+  <div class="fig">
+    <div class="tbl"><table>
+      <thead><tr><th></th><th class="n">Desfecho grave</th><th class="n">Sem desfecho grave</th><th class="n">Total</th></tr></thead>
+      <tbody>
+        <tr><th>Eclâmpsia (O15)</th><td class="n">617 <i>a</i></td><td class="n">1.096 <i>b</i></td><td class="n">1.713</td></tr>
+        <tr><th>Outros grupos</th><td class="n">7.255 <i>c</i></td><td class="n">54.323 <i>d</i></td><td class="n">61.578</td></tr>
+      </tbody></table></div>
+    <div class="controles" role="group" aria-label="Medida">
+      <button class="b" type="button" data-med="taxa" aria-pressed="true">Taxa</button>
+      <button class="b" type="button" data-med="rr" aria-pressed="false">Risco relativo</button>
+      <button class="b" type="button" data-med="or" aria-pressed="false">Razão de chances</button>
+    </div>
+    <p class="leia" id="med-txt" aria-live="polite" style="margin:.4rem 0 0"></p>
+  </div>
+  <div class="leia"><b>Leia assim</b>
+    <p>O RR responde "quantas vezes o risco"; o OR, "quantas vezes a chance". Aqui o desfecho não é raro, e o OR (4,22) fica bem maior que o RR (3,06). Quando o desfecho atinge menos de 10% dos dois grupos, os dois ficam parecidos.</p></div>
+  <details><summary>Como fizemos</summary><div class="corpo">
+<pre><code>df["eclampsia"] = df["grupo"] == "O15"
+tab = pd.crosstab(df["eclampsia"], df["desfecho_grave"])
+risco = df.groupby("eclampsia")["desfecho_grave"].mean()
+rr = risco[True] / risco[False]
+a, b = tab.loc[True, 1], tab.loc[True, 0]
+c, d = tab.loc[False, 1], tab.loc[False, 0]
+print(round(rr, 2), round((a * d) / (b * c), 2))    # 3.06 4.22</code></pre>
+  </div></details>
+  <span class="no-material">No material: Taxa, risco relativo e razão de chances</span>
+</section>
+
+<section id="p-mapa">
+  <div class="eyebrow">Perguntas aos dados · análise bivariada</div>
+  <h2>O mapa das perguntas</h2>
+  <p class="pergunta">Que características da admissão estão associadas ao desfecho grave?</p>
+  <div class="fig">
+    <div class="controles"><label for="var-sel">Variável</label> <select id="var-sel">
+      <option value="grupo">Grupo de diagnóstico</option><option value="subtipo">Subtipo de O14</option><option value="faixa">Faixa etária</option>
+      <option value="raca">Raça/cor</option><option value="cidp">Código no diagnóstico principal</option><option value="dx_obesidade">Obesidade</option>
+      <option value="dx_diabetes">Diabetes</option><option value="dx_hipertensao_cronica">Hipertensão crônica</option><option value="dx_gemelar">Gestação múltipla</option>
+      <option value="carater">Caráter da internação</option><option value="ano">Ano</option><option value="mes">Mês</option></select></div>
+    <svg id="g-forest" viewBox="0 0 760 260" role="img" aria-label="Risco relativo por categoria, com intervalo de confiança"></svg>
+    <p class="legenda">Cada linha é uma categoria. O ponto é o risco relativo em relação à referência (marcada com ◆); o traço é o intervalo de confiança de 95%. A linha vertical marca RR = 1, nenhuma diferença. A escala é logarítmica: 0,5 e 2 ficam à mesma distância do 1.</p>
+  </div>
+  <div class="leia"><b>Leia assim</b><p id="forest-txt"></p></div>
+  <details><summary>Como fizemos</summary><div class="corpo">
+<pre><code>def rr_ic(a, n1, c, n0):
+    rr = (a / n1) / (c / n0)
+    ep = np.sqrt(1/a - 1/n1 + 1/c - 1/n0)
+    return rr, np.exp(np.log(rr) - 1.96*ep), np.exp(np.log(rr) + 1.96*ep)
+
+def taxa_por(df, coluna, referencia):
+    t = df.groupby(coluna)["desfecho_grave"].agg(n="size", casos="sum")
+    t["taxa_%"] = (100 * t["casos"] / t["n"]).round(1)
+    ref = t.loc[referencia]
+    t["RR"] = ((t["casos"] / t["n"]) / (ref["casos"] / ref["n"])).round(2)
+    return t</code></pre>
+  </div></details>
+  <span class="no-material">No material: O mapa das perguntas</span>
+</section>
+
+<section id="p-valor">
+  <div class="eyebrow">Perguntas aos dados · incerteza</div>
+  <h2>O valor-p depende do tamanho da base</h2>
+  <p class="pergunta">Uma diferença pequena pode ter valor-p minúsculo?</p>
+  <p>Mulheres de 35 anos ou mais têm 13,2% de desfecho grave; as de 20 a 34, 12,0%. O RR é 1,10. Mexa no tamanho da amostra mantendo as mesmas taxas e veja o que acontece com o valor-p e com o intervalo.</p>
+  <div class="fig">
+    <div class="slider-row"><label for="s-n">Fração da base usada</label><input type="range" id="s-n" min="0.02" max="1" step="0.01" value="1"><output id="o-n"></output></div>
+    <div class="kpis" style="margin-top:.8rem">
+      <div class="kpi"><b id="pv-n">—</b><span>internações nos dois grupos</span></div>
+      <div class="kpi"><b>1,10</b><span>risco relativo (não muda)</span></div>
+      <div class="kpi"><b id="pv-ic">—</b><span>intervalo de confiança de 95%</span></div>
+      <div class="kpi"><b id="pv-p">—</b><span>valor-p (qui-quadrado)</span></div>
+    </div>
+  </div>
+  <div class="leia"><b>Leia assim</b>
+    <p>Com a base inteira, o valor-p é muito menor que 0,05. Com 10% da base, a mesma diferença deixa de ser "significativa". O tamanho do efeito não mudou; mudou só a certeza sobre ele. Em bases grandes, olhe sempre o RR e o intervalo, e não só o valor-p.</p></div>
+  <details><summary>Como fizemos</summary><div class="corpo">
+<pre><code>from scipy.stats import chi2_contingency
+d = df[df["faixa_etaria"].isin(["20-34", "35-55"])]
+print(chi2_contingency(pd.crosstab(d["faixa_etaria"], d["desfecho_grave"]), correction=False)[1])</code></pre>
+  <p>Nesta página, o valor-p é calculado com o qui-quadrado de uma tabela 2 × 2 sem correção de continuidade, que equivale ao teste z de duas proporções.</p>
+  </div></details>
+  <span class="no-material">No material: Intervalo de confiança e valor-p</span>
+</section>
+
+<section id="p-municipios">
+  <div class="eyebrow">Perguntas aos dados · território</div>
+  <h2>O município de residência</h2>
+  <p class="pergunta">A taxa de desfecho grave muda de um município para outro?</p>
+  <div class="fig">
+    <svg id="g-mun" viewBox="0 0 760 330" role="img" aria-label="Taxa de desfecho grave por município"></svg>
+    <p class="legenda">Cada ponto é um município com pelo menos 100 internações (122 municípios, 94% da base). Eixo horizontal: número de internações, em escala logarítmica. Eixo vertical: proporção com desfecho grave. Linha tracejada: taxa do estado, 12,4%. Passe o cursor para ver o nome.</p>
+  </div>
+  <div class="leia"><b>Leia assim</b>
+    <p>A maioria dos municípios fica entre 3% e 20%. Lá em cima há um grupo separado: Petrolina, com 48,7% em 4.604 internações, e nove municípios do Sertão, como Ouricuri, Lagoa Grande, Santa Maria da Boa Vista, Cabrobó e Araripina, todos entre 39% e 57%. Um salto desse tamanho, numa região inteira, não é acaso. A explicação mais provável é <b>onde</b> as mulheres são atendidas, e não quem elas são: a oferta de UTI e a rotina dos hospitais de referência da região. O município funciona como um substituto do hospital.</p></div>
+  <details><summary>Como fizemos</summary><div class="corpo">
+<pre><code>m = df.groupby("munic_res")["desfecho_grave"].agg(n="size", taxa="mean")
+m = m[m["n"] &gt;= 100].sort_values("taxa", ascending=False)
+print(m.head())</code></pre>
+  </div></details>
+  <span class="no-material">No material: Associação não é causa</span>
+</section>
+
+<section id="p-confundimento">
+  <div class="eyebrow">Perguntas aos dados · confundimento</div>
+  <h2>Raça/cor, Petrolina e o confundidor</h2>
+  <p class="pergunta">As mulheres pardas têm mais desfecho grave, ou elas estão mais em Petrolina?</p>
+  <div class="fig">
+    <div class="controles" role="group" aria-label="Estrato">
+      <button class="b" type="button" data-e="todas" aria-pressed="true">Todas juntas</button>
+      <button class="b" type="button" data-e="petrolina" aria-pressed="false">Só Petrolina</button>
+      <button class="b" type="button" data-e="fora" aria-pressed="false">Fora de Petrolina</button>
+    </div>
+    <svg id="g-conf" viewBox="0 0 760 180" role="img" aria-label="Desfecho grave em pardas e brancas"></svg>
+    <p class="legenda" id="conf-leg"></p>
+  </div>
+  <div class="leia"><b>Leia assim</b>
+    <p>Petrolina está ligada às duas coisas: ao desfecho (48,7% contra 9,6%) e à raça/cor (88,7% de pardas e quase nenhuma raça/cor ignorada). Comparando dentro de cada parte, o RR cai de 1,81 para 1,31 em Petrolina e 1,66 fora. Ajustado por município, com o método de Mantel-Haenszel, fica em <b>1,38</b>. Parte da associação vem do território; outra parte continua, e os dados não dizem por quê.</p></div>
+  <details><summary>Como fizemos</summary><div class="corpo">
+<pre><code>df["petrolina"] = df["munic_res"] == 261110
+d = df[df["raca_cor"].isin(["Parda", "Branca"])]
+print(d.groupby(["petrolina", "raca_cor"])["desfecho_grave"].mean().round(3))
+
+# RR de Mantel-Haenszel, estratificando por município
+num = den = 0
+for _, s in d.groupby("munic_res"):
+    p = s["raca_cor"] == "Parda"
+    a, n1 = s.loc[p, "desfecho_grave"].sum(), p.sum()
+    c, n0 = s.loc[~p, "desfecho_grave"].sum(), (~p).sum()
+    if n1 and n0:
+        num += a * n0 / len(s)
+        den += c * n1 / len(s)
+print(round(num / den, 2))                       # 1.38</code></pre>
+  </div></details>
+  <span class="no-material">No material: Associação não é causa</span>
+</section>
+
+<section id="p-limites">
+  <div class="eyebrow">Limites</div>
+  <h2>O que estes dados não respondem</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Pergunta</th><th>O que faltaria</th></tr></thead>
+    <tbody>
+      <tr><td>A diferença entre municípios é de gravidade ou de atendimento?</td><td>Hospital de internação, oferta de UTI, dados clínicos de gravidade</td></tr>
+      <tr><td>As mulheres pardas recebem cuidado diferente?</td><td>Raça/cor bem registrada, pré-natal, tempo até o atendimento</td></tr>
+      <tr><td>A pressão e os exames da admissão predizem a UTI?</td><td>Pressão arterial, proteinúria, plaquetas, enzimas do fígado</td></tr>
+      <tr><td>O que aconteceu com o bebê?</td><td>Ligação com o SINASC e o SIM, com aprovação ética</td></tr>
+      <tr><td>A mesma mulher internou mais de uma vez?</td><td>Um identificador da pessoa</td></tr>
+    </tbody></table></div>
+</section>
+</div>
+
+<div class="aba" id="aba-qualidade" hidden>
+<section><div class="eyebrow">Em preparação</div><h2>Qualidade dos dados</h2>
+  <p class="pergunta">A base tem problemas que podem distorcer as conclusões?</p>
+  <p>Esta aba será preenchida junto com o material <b>Qualidade dos dados</b>: raça/cor ignorada, subtipos inconsistentes, mudanças de codificação no tempo e possíveis AIHs duplicadas.</p>
+</section></div>
+<div class="aba" id="aba-prever" hidden>
+<section><div class="eyebrow">Em preparação</div><h2>Prever o desfecho grave</h2>
+  <p class="pergunta">Dá para prever, na admissão, quem vai precisar de UTI?</p>
+  <p>Esta aba será preenchida junto com o material <b>Prever o desfecho grave</b>: modelos com scikit-learn, validação no tempo, métricas para classes desbalanceadas e vazamento de informação.</p>
+</section></div>
+<div class="aba" id="aba-graficos" hidden>
+<section><div class="eyebrow">Em preparação</div><h2>Gráficos</h2>
+  <p class="pergunta">Qual é a figura certa para cada resultado?</p>
+  <p>Esta aba será preenchida junto com o material <b>Gráficos</b>.</p>
+</section></div>
+<div class="aba" id="aba-interpretar" hidden>
+<section><div class="eyebrow">Em preparação</div><h2>Interpretar os resultados</h2>
+  <p class="pergunta">O que os números permitem concluir, e o que não permitem?</p>
+  <p>Esta aba será preenchida junto com o material <b>Interpretar os resultados</b>.</p>
+</section></div>
+</main>
+
+<footer><div class="wrap">sophIA · um projeto do dotLAB · Universidade de Pernambuco (UPE) · Criação: Patricia Takako Endo &amp; Claude Opus 5.5 · Fonte: SIH/SUS (DATASUS), arquivos RD de Pernambuco, 2016–2026. Análises feitas em Python (pandas).</div></footer>
+
+<script>
+const D={"ano": {"2016": {"O11": 17, "O14": 4276, "O15": 355}, "2017": {"O11": 113, "O14": 5214, "O15": 198}, "2018": {"O11": 140, "O14": 5772, "O15": 154}, "2019": {"O11": 137, "O14": 6164, "O15": 141}, "2020": {"O11": 102, "O14": 5786, "O15": 114}, "2021": {"O11": 195, "O14": 6406, "O15": 182}, "2022": {"O11": 531, "O14": 6523, "O15": 166}, "2023": {"O11": 337, "O14": 6752, "O15": 177}, "2024": {"O11": 155, "O14": 6264, "O15": 129}, "2025": {"O11": 280, "O14": 6414, "O15": 97}}, "raca": {"Parda": 40019, "Ignorado": 16894, "Branca": 3701, "Preta": 2222, "Amarela": 396, "Indígena": 59}, "idade": {"12": 28, "13": 101, "14": 392, "15": 895, "16": 1407, "17": 1875, "18": 2218, "19": 2513, "20": 2771, "21": 2990, "22": 3071, "23": 2978, "24": 2936, "25": 3013, "26": 3005, "27": 2859, "28": 2924, "29": 2756, "30": 2787, "31": 2477, "32": 2482, "33": 2298, "34": 2261, "35": 2125, "36": 1959, "37": 1767, "38": 1619, "39": 1339, "40": 1085, "41": 900, "42": 605, "43": 391, "44": 241, "45": 129, "46": 55, "47": 26, "48": 8, "49": 2, "52": 2, "55": 1}, "idade_stats": {"media": 27.5, "mediana": 27.0, "dp": 7.2}, "munic": [["Recife", "261160", 10999], ["Jaboatão dos Guararapes", "260790", 4700], ["Petrolina", "261110", 4604], ["Caruaru", "260410", 2637], ["Olinda", "260960", 2599], ["Paulista", "261070", 1938], ["Cabo de Santo Agostinho", "260290", 1428], ["Camaragibe", "260345", 1312], ["Vitória de Santo Antão", "261640", 1123], ["Ipojuca", "260720", 998], ["São Lourenço da Mata", "261370", 942], ["Igarassu", "260680", 808], ["Abreu e Lima", "260005", 751], ["Garanhuns", "260600", 559], ["Belo Jardim", "260170", 556]], "n_munic": 185, "desf": {"uti_obito": 36, "uti_so": 7819, "obito_so": 17, "nenhum": 55419}};
+const NS="http://www.w3.org/2000/svg";
+const $=id=>document.getElementById(id);
+const fmt=(x,d=0)=>Number(x).toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+function el(tag,attrs={},parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;if(parent)parent.appendChild(e);return e;}
+function clear(s){while(s.firstChild)s.removeChild(s.firstChild);}
+function tip(e,t){el("title",{},e,t);return e;}
+function niceMax(v){const p=Math.pow(10,Math.floor(Math.log10(v)));const m=v/p;const n=m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10;return n*p;}
+
+/* abas */
+const ABAS=["conhecer","perguntas","qualidade","prever","graficos","interpretar"];
+function mostraAba(){const h=location.hash.replace("#","");const a=ABAS.includes(h)?h:"conhecer";
+  ABAS.forEach(n=>{$("aba-"+n).hidden=(n!==a);});
+  document.querySelectorAll("nav.abas a").forEach(l=>{if(l.dataset.aba===a)l.setAttribute("aria-current","page");else l.removeAttribute("aria-current");});}
+window.addEventListener("hashchange",()=>{mostraAba();window.scrollTo({top:document.querySelector("nav.abas").offsetTop});});
+mostraAba();
+
+/* internações por ano */
+let gAno="todos";
+function ano(){
+  const s=$("g-ano"); clear(s); const anos=Object.keys(D.ano);
+  const val=a=>gAno==="todos"?D.ano[a].O11+D.ano[a].O14+D.ano[a].O15:D.ano[a][gAno];
+  const L=56,R=750,T=24,B=240, vmax=niceMax(Math.max(...anos.map(val))*1.05), y=v=>B-v/vmax*(B-T), bw=(R-L)/anos.length;
+  for(let k=0;k<=4;k++){const v=vmax*k/4;el("line",{x1:L,x2:R,y1:y(v),y2:y(v),stroke:"var(--line)"},s);el("text",{x:L-8,y:y(v)+4,"text-anchor":"end",fill:"var(--muted)","font-size":12},s,fmt(v));}
+  anos.forEach((a,i)=>{const v=val(a),x=L+i*bw+bw*.18,w=bw*.64;
+    const destaque=(gAno==="O15"&&a==="2016")||(gAno==="O11"&&a==="2022");
+    tip(el("rect",{x,y:y(v),width:w,height:B-y(v),rx:3,fill:destaque?"var(--mark)":"var(--marrom)","fill-opacity":destaque?1:.85},s),`${a}: ${fmt(v)} internações`);
+    el("text",{x:x+w/2,y:y(v)-6,"text-anchor":"middle",fill:"var(--fg)","font-size":12,"font-weight":600},s,fmt(v));
+    el("text",{x:x+w/2,y:B+18,"text-anchor":"middle",fill:"var(--muted)","font-size":12},s,a);});
+  el("line",{x1:L,x2:R,y1:B,y2:B,stroke:"var(--fg)"},s);
+  $("ano-leg").textContent=gAno==="todos"?"Cada barra conta as internações do ano. Escolha um grupo para ver só ele, com a escala ajustada.":`Só ${gAno}. A escala muda para cada grupo; compare a forma, não a altura entre gráficos.`;
+}
+document.querySelectorAll("[data-g]").forEach(b=>b.addEventListener("click",()=>{gAno=b.dataset.g;document.querySelectorAll("[data-g]").forEach(x=>x.setAttribute("aria-pressed",x===b));ano();}));
+ano();
+
+/* como a base foi criada */
+const PASSOS=[
+ ["AIHs obstétricas de residentes em PE",1093908,"Todas as AIHs com algum código do capítulo O da CID-10 (gestação, parto e puerpério), de residentes em Pernambuco, internadas de 2016 a 2025, depois da limpeza. É o universo de onde os casos são escolhidos."],
+ ["Com O11, O13, O14 ou O15",97845,"Ficam as internações com um desses códigos em qualquer posição de diagnóstico: principal ou secundário. A regra também exige AIH principal (IDENT = 1) e número de AIH sem repetição. Antes, saíram 11 registros com sexo masculino, 16 com idade fora de 10 a 55 anos em anos e 2.207 transferências, porque a UTI pode ter acontecido no hospital de destino."],
+ ["Casos de pré-eclâmpsia (O11, O14, O15)",63291,"Saem as internações só com O13, hipertensão gestacional sem proteinúria, que não é pré-eclâmpsia. Quando há mais de um código, vale o mais grave: O15, depois O14, depois O11. Esta é a base da trilha."]];
+(function(){const box=$("passos"),max=PASSOS[0][1];
+  PASSOS.forEach((p,i)=>{const b=document.createElement("button");b.type="button";b.className="passo";b.setAttribute("aria-pressed",i===2);
+    b.innerHTML=`<b></b><span class="num"></span><span class="bar"><i></i></span>`;
+    b.querySelector("b").textContent=`${i+1}. ${p[0]}`; b.querySelector(".num").textContent=fmt(p[1]);
+    b.querySelector("i").style.width=Math.max(.6,p[1]/max*100)+"%";
+    b.addEventListener("click",()=>{box.querySelectorAll(".passo").forEach(x=>x.setAttribute("aria-pressed",x===b));$("passo-txt").textContent=p[2];});
+    box.appendChild(b);});
+  $("passo-txt").textContent=PASSOS[2][2];})();
+
+/* raça/cor */
+(function(){const s=$("g-raca"),ks=Object.keys(D.raca),max=Math.max(...ks.map(k=>D.raca[k])),tot=ks.reduce((a,k)=>a+D.raca[k],0);
+  ks.forEach((k,i)=>{const y=10+i*39,w=D.raca[k]/max*480;
+    el("text",{x:110,y:y+19,"text-anchor":"end",fill:"var(--fg)","font-size":14,"font-weight":k==="Ignorado"?700:500},s,k);
+    tip(el("rect",{x:122,y,width:Math.max(w,2),height:26,rx:4,fill:k==="Ignorado"?"var(--mark)":"var(--marrom)","fill-opacity":k==="Ignorado"?1:.85},s),`${k}: ${fmt(D.raca[k])}`);
+    el("text",{x:122+Math.max(w,2)+8,y:y+19,fill:"var(--fg)","font-size":13},s,fmt(D.raca[k]));
+    el("text",{x:752,y:y+19,"text-anchor":"end",fill:"var(--muted)","font-size":13,"font-weight":600},s,fmt(D.raca[k]/tot*100,1)+"%");});})();
+
+/* idade */
+(function(){const s=$("g-idade"),ids=Object.keys(D.idade).map(Number),L=50,R=750,T=24,B=220,lo=10,hi=56;
+  const vmax=niceMax(Math.max(...ids.map(i=>D.idade[i]))), x=v=>L+(v-lo)/(hi-lo)*(R-L), y=v=>B-v/vmax*(B-T), bw=(R-L)/(hi-lo);
+  for(let k=0;k<=4;k++){const v=vmax*k/4;el("line",{x1:L,x2:R,y1:y(v),y2:y(v),stroke:"var(--line)"},s);el("text",{x:L-8,y:y(v)+4,"text-anchor":"end",fill:"var(--muted)","font-size":12},s,fmt(v));}
+  ids.forEach(i=>tip(el("rect",{x:x(i)+1,y:y(D.idade[i]),width:bw-2,height:B-y(D.idade[i]),fill:"var(--taupe)"},s),`${i} anos: ${fmt(D.idade[i])} internações`));
+  for(let v=15;v<=55;v+=5)el("text",{x:x(v)+bw/2,y:B+18,"text-anchor":"middle",fill:"var(--muted)","font-size":12},s,v);
+  el("line",{x1:L,x2:R,y1:B,y2:B,stroke:"var(--fg)"},s);
+  const st=D.idade_stats;
+  el("line",{x1:x(st.media)+bw/2,x2:x(st.media)+bw/2,y1:T,y2:B,stroke:"var(--accent)","stroke-width":2,"stroke-dasharray":"5 4"},s);
+  el("text",{x:x(st.media)+bw/2+6,y:T+4,fill:"var(--accent)","font-size":13,"font-weight":700},s,`média ${fmt(st.media,1)}`);
+  el("line",{x1:x(st.mediana)+bw/2,x2:x(st.mediana)+bw/2,y1:T,y2:B,stroke:"var(--fg)","stroke-width":2},s);
+  el("text",{x:x(st.mediana)+bw/2-6,y:T+4,"text-anchor":"end",fill:"var(--fg)","font-size":13,"font-weight":700},s,`mediana ${fmt(st.mediana)}`);
+  el("text",{x:(L+R)/2,y:B+38,"text-anchor":"middle",fill:"var(--muted)","font-size":12},s,"idade (anos)");})();
+
+/* municípios */
+let nMun=5;
+function munic(){const s=$("g-munic"),M=D.munic.slice(0,nMun),max=D.munic[0][2],rh=nMun===5?40:26,h=M.length*rh+12;
+  s.setAttribute("viewBox",`0 0 760 ${h}`); clear(s);
+  M.forEach(([n,c,v],i)=>{const y=6+i*rh,w=v/max*430,bh=rh-10;
+    el("text",{x:220,y:y+bh/2+5,"text-anchor":"end",fill:"var(--fg)","font-size":13,"font-weight":n==="Petrolina"?700:500},s,n);
+    tip(el("rect",{x:232,y,width:w,height:bh,rx:3,fill:n==="Petrolina"?"var(--mark)":"var(--marrom)","fill-opacity":n==="Petrolina"?1:.85},s),`${n} (${c}): ${fmt(v)} internações`);
+    el("text",{x:232+w+8,y:y+bh/2+5,fill:"var(--fg)","font-size":12},s,fmt(v));});
+  $("munic-leg").textContent=`Internações por município de residência, ${nMun} maiores de ${D.n_munic}. Recife sozinho tem 17% da base.`;}
+document.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click",()=>{nMun=+b.dataset.m;document.querySelectorAll("[data-m]").forEach(x=>x.setAttribute("aria-pressed",x===b));munic();}));
+munic();
+
+/* desfecho 2x2 */
+const CEL={nenhum:"55.419 internações sem UTI e sem óbito: o desfecho é bom. São 87,6% da base.",
+ uti_so:"7.819 internações com UTI e sem óbito: o grupo maior do desfecho grave.",
+ uti_obito:"36 mulheres passaram pela UTI e morreram.",
+ obito_so:"17 mulheres morreram sem passar pela UTI, com mediana de 2 dias de internação. Se o desfecho fosse só a UTI, elas contariam como desfecho bom. É por isso que o desfecho junta UTI e óbito."};
+document.querySelectorAll(".cel").forEach(td=>{const f=()=>{document.querySelectorAll(".cel").forEach(x=>x.setAttribute("aria-pressed",x===td));$("cel-txt").textContent=CEL[td.dataset.c];};
+  td.addEventListener("click",f);td.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f();}});});
+
+/* ===== Perguntas aos dados ===== */
+const R={"grupo": [["O11", 2007, 7.3, 0.61, 0.52, 0.72], ["O14", 59571, 11.9, null, null, null], ["O15", 1713, 36.0, 3.02, 2.82, 3.23]], "subtipo": [["O14.0 leve/moderada", 3519, 5.3, 0.42, 0.36, 0.48], ["O14.1 grave", 43852, 12.6, null, null, null], ["O14.9 não especificada", 9560, 13.6, 1.08, 1.02, 1.14], ["O14 sem subtipo", 2702, 4.1, 0.33, 0.27, 0.39], ["Sem O14", 3658, 20.6, 1.63, 1.52, 1.75]], "faixa": [["10-19", 9429, 13.3, 1.1, 1.04, 1.17], ["20-34", 41608, 12.0, null, null, null], ["35-55", 12254, 13.2, 1.1, 1.04, 1.15]], "raca": [["Branca", 3701, 8.0, null, null, null], ["Parda", 40019, 14.5, 1.81, 1.62, 2.03], ["Preta", 2222, 9.5, 1.19, 1.01, 1.41], ["Amarela", 396, 5.8, 0.73, 0.48, 1.1], ["Indígena", 59, 0.0, 0.0, 0.0, NaN], ["Ignorado", 16894, 9.1, 1.14, 1.01, 1.28]], "cidp": [["False", 12490, 8.7, null, null, null], ["True", 50801, 13.4, 1.53, 1.44, 1.63]], "dx_diabetes": [["False", 60655, 12.4, null, null, null], ["True", 2636, 14.5, 1.17, 1.06, 1.29]], "dx_obesidade": [["False", 62874, 12.3, null, null, null], ["True", 417, 26.6, 2.16, 1.84, 2.53]], "dx_gemelar": [["False", 63037, 12.4, null, null, null], ["True", 254, 11.4, 0.92, 0.65, 1.29]], "dx_hipertensao_cronica": [["False", 62960, 12.4, null, null, null], ["True", 331, 16.0, 1.29, 1.01, 1.65]], "ano": [["2016", 4648, 13.1, null, null, null], ["2017", 5525, 15.2, 1.16, 1.06, 1.28], ["2018", 6066, 12.9, 0.99, 0.9, 1.09], ["2019", 6442, 11.8, 0.91, 0.82, 1.0], ["2020", 6002, 13.3, 1.02, 0.92, 1.12], ["2021", 6783, 11.7, 0.9, 0.81, 0.99], ["2022", 7220, 11.8, 0.9, 0.82, 0.99], ["2023", 7266, 12.2, 0.94, 0.85, 1.03], ["2024", 6548, 10.0, 0.77, 0.69, 0.85], ["2025", 6791, 13.2, 1.01, 0.92, 1.11]], "mes": [["1", 5120, 13.6, null, null, null], ["2", 4871, 12.9, 0.94, 0.85, 1.04], ["3", 5778, 12.3, 0.9, 0.82, 1.0], ["4", 5593, 11.8, 0.86, 0.78, 0.95], ["5", 5416, 11.8, 0.86, 0.78, 0.95], ["6", 5087, 12.5, 0.91, 0.83, 1.01], ["7", 5550, 11.3, 0.83, 0.75, 0.91], ["8", 5623, 11.1, 0.82, 0.74, 0.9], ["9", 5144, 13.5, 0.99, 0.9, 1.09], ["10", 5162, 13.0, 0.95, 0.86, 1.05], ["11", 4945, 12.9, 0.95, 0.86, 1.05], ["12", 5002, 13.0, 0.95, 0.86, 1.05]], "carater": [["Eletiva", 575, 4.9, 0.39, 0.27, 0.56], ["Urgência", 62716, 12.5, null, null, null]]}, PP={"M": [["Abreu e Lima", 751, 33], ["Afogados da Ingazeira", 115, 17], ["Afrânio", 130, 56], ["Agrestina", 195, 18], ["Água Preta", 154, 15], ["Águas Belas", 264, 32], ["Alagoinha", 131, 11], ["Aliança", 314, 18], ["Altinho", 166, 7], ["Amaraji", 200, 16], ["Araçoiaba", 167, 16], ["Araripina", 215, 85], ["Arcoverde", 414, 47], ["Barreiros", 319, 27], ["Belém do São Francisco", 145, 20], ["Belo Jardim", 556, 58], ["Bezerros", 354, 35], ["Bodocó", 122, 64], ["Bom Conselho", 158, 27], ["Bom Jardim", 220, 19], ["Bonito", 259, 25], ["Brejo da Madre de Deus", 391, 23], ["Buíque", 288, 35], ["Cabo de Santo Agostinho", 1428, 107], ["Cabrobó", 284, 115], ["Cachoeirinha", 152, 14], ["Caetés", 142, 23], ["Camaragibe", 1312, 47], ["Camocim de São Félix", 124, 9], ["Canhotinho", 132, 15], ["Capoeiras", 120, 13], ["Carpina", 494, 37], ["Caruaru", 2637, 185], ["Catende", 182, 23], ["Chã de Alegria", 131, 16], ["Chã Grande", 153, 19], ["Condado", 193, 14], ["Cumaru", 129, 11], ["Cupira", 169, 6], ["Custódia", 146, 19], ["Dormentes", 151, 71], ["Escada", 333, 27], ["Feira Nova", 187, 19], ["Floresta", 158, 15], ["Gameleira", 126, 10], ["Garanhuns", 559, 67], ["Glória do Goitá", 267, 26], ["Goiana", 546, 45], ["Gravatá", 533, 42], ["Iati", 103, 10], ["Ibimirim", 159, 24], ["Igarassu", 808, 47], ["Inajá", 142, 12], ["Ipojuca", 998, 54], ["Itaíba", 154, 14], ["Ilha de Itamaracá", 210, 11], ["Itambé", 183, 12], ["Itapissuma", 254, 8], ["Itaquitinga", 151, 15], ["Jaboatão dos Guararapes", 4700, 380], ["Jataúba", 122, 12], ["João Alfredo", 186, 15], ["Jupi", 145, 18], ["Jurema", 136, 11], ["Lagoa do Carro", 102, 8], ["Lagoa de Itaenga", 173, 20], ["Lagoa Grande", 257, 125], ["Lajedo", 287, 19], ["Limoeiro", 369, 35], ["Macaparana", 185, 14], ["Mirandiba", 168, 23], ["Moreno", 493, 39], ["Nazaré da Mata", 206, 14], ["Olinda", 2599, 129], ["Orobó", 124, 10], ["Orocó", 135, 53], ["Ouricuri", 199, 114], ["Palmares", 257, 26], ["Panelas", 213, 16], ["Passira", 206, 18], ["Paudalho", 556, 28], ["Paulista", 1938, 113], ["Pedra", 143, 17], ["Pesqueira", 340, 39], ["Petrolândia", 162, 14], ["Petrolina", 4604, 2244], ["Pombos", 221, 29], ["Recife", 10999, 884], ["Riacho das Almas", 206, 9], ["Ribeirão", 201, 20], ["Rio Formoso", 224, 19], ["Salgueiro", 507, 49], ["Saloá", 104, 16], ["Sanharó", 161, 9], ["Santa Cruz do Capibaribe", 512, 60], ["Santa Maria da Boa Vista", 412, 186], ["Santa Maria do Cambucá", 131, 6], ["São Bento do Una", 391, 45], ["São Caetano", 284, 15], ["São João", 154, 19], ["São Joaquim do Monte", 217, 17], ["São José da Coroa Grande", 146, 17], ["São José do Belmonte", 123, 9], ["São Lourenço da Mata", 942, 52], ["São Vicente Ferrer", 151, 6], ["Serra Talhada", 331, 28], ["Serrita", 130, 16], ["Sertânia", 140, 27], ["Sirinhaém", 353, 27], ["Surubim", 368, 27], ["Tacaimbó", 103, 5], ["Tamandaré", 199, 17], ["Taquaritinga do Norte", 138, 8], ["Timbaúba", 359, 34], ["Toritama", 306, 31], ["Tracunhaém", 107, 7], ["Tupanatinga", 123, 21], ["Venturosa", 134, 16], ["Verdejante", 104, 9], ["Vertentes", 151, 6], ["Vicência", 212, 16], ["Vitória de Santo Antão", 1123, 118]], "F": {"a": 1615, "n1": 12254, "c": 5005, "n0": 41608}}, CF={"todas": {"n_p": 40019, "n_b": 3701, "t_p": 14.5, "t_b": 8.0, "rr": 1.81}, "petrolina": {"n_p": 4083, "n_b": 197, "t_p": 49.4, "t_b": 37.6, "rr": 1.31}, "fora": {"n_p": 35936, "n_b": 3504, "t_p": 10.5, "t_b": 6.3, "rr": 1.66}, "mh": 1.38, "parda_share": {"false": 0.911, "true": 0.954}};
+const br=(x,d=2)=>fmt(x,d);
+/* medidas */
+const MED={taxa:"Taxa (risco): eclâmpsia 617 ÷ 1.713 = 36,0%; outros grupos 7.255 ÷ 61.578 = 11,8%.",
+ rr:"Risco relativo: 36,0% ÷ 11,8% = 3,06. Internações por eclâmpsia têm cerca de três vezes o risco de desfecho grave das demais.",
+ or:"Razão de chances: chance na eclâmpsia = 617 ÷ 1.096 = 0,56; nos outros = 7.255 ÷ 54.323 = 0,13. OR = (a × d) ÷ (b × c) = 4,22."};
+function med(k){document.querySelectorAll("[data-med]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.med===k));$("med-txt").textContent=MED[k];}
+document.querySelectorAll("[data-med]").forEach(b=>b.addEventListener("click",()=>med(b.dataset.med))); med("taxa");
+
+/* forest */
+const NOMES={False:"não",True:"sim"};
+const LEIA={grupo:"A eclâmpsia tem três vezes o risco da pré-eclâmpsia (O14). A forma sobreposta (O11) aparece com menos risco, ao contrário do que a literatura descreve: um sinal de problema no registro.",
+ subtipo:"O subtipo não se comporta como deveria: “não especificada” tem um pouco mais de risco que “grave”, e “O14 sem subtipo” tem um terço. Em parte, ele mede a forma de preencher a AIH.",
+ faixa:"As duas pontas têm RR de 1,10. O intervalo não inclui 1, mas a diferença é pequena. Veja a próxima seção.",
+ raca:"Mulheres pardas têm 1,81 vez o risco das brancas. Nenhuma das 59 indígenas teve desfecho grave, e o intervalo não pode ser calculado. A raça/cor tem um confundidor forte; veja a última seção.",
+ cidp:"Quando o código de pré-eclâmpsia é o diagnóstico principal, o risco é 1,53 vez maior. Mas essa relação mudou ao longo do tempo, um assunto do material Qualidade dos dados.",
+ dx_obesidade:"A obesidade registrada dobra o risco, mas aparece em só 417 internações e pode ter sido anotada durante a internação, e não na admissão.",
+ dx_diabetes:"Associação pequena, RR de 1,17.",
+ dx_hipertensao_cronica:"RR de 1,29, com intervalo largo, que quase toca o 1: são só 331 internações.",
+ dx_gemelar:"O intervalo inclui o 1: os dados são compatíveis com nenhuma diferença.",
+ carater:"Internações eletivas têm menos desfecho grave, mas são só 575, menos de 1% da base.",
+ ano:"Os anos oscilam em torno de 2016, sem tendência clara; 2024 tem o menor risco.",
+ mes:"Pouca variação ao longo do ano; os meses do meio têm risco um pouco menor."};
+function forest(){
+  const k=$("var-sel").value, rows=R[k], s=$("g-forest"); clear(s);
+  const rh=30, T=34, H=T+rows.length*rh+40; s.setAttribute("viewBox",`0 0 760 ${H}`);
+  const L=330,Rr=740,lo=0.2,hi=5, x=v=>L+(Math.log(v)-Math.log(lo))/(Math.log(hi)-Math.log(lo))*(Rr-L);
+  [0.25,0.5,1,2,4].forEach(v=>{el("line",{x1:x(v),x2:x(v),y1:T-8,y2:T+rows.length*rh,stroke:v===1?"var(--fg)":"var(--line)","stroke-width":v===1?1.5:1},s);
+    el("text",{x:x(v),y:T+rows.length*rh+18,"text-anchor":"middle",fill:"var(--muted)","font-size":12},s,br(v,v<1?2:0));});
+  el("text",{x:x(1),y:T+rows.length*rh+36,"text-anchor":"middle",fill:"var(--muted)","font-size":12},s,"risco relativo (escala log)");
+  el("text",{x:0,y:20,fill:"var(--muted)","font-size":12,"font-weight":600},s,"categoria");
+  el("text",{x:225,y:20,"text-anchor":"end",fill:"var(--muted)","font-size":12,"font-weight":600},s,"n");
+  el("text",{x:300,y:20,"text-anchor":"end",fill:"var(--muted)","font-size":12,"font-weight":600},s,"taxa");
+  rows.forEach((r,i)=>{const [c,n,t,rr,l,h]=r, y=T+i*rh+rh/2, nome=NOMES[c]||c;
+    el("text",{x:0,y:y+4,fill:"var(--fg)","font-size":13,"font-weight":rr===null?700:500},s,nome);
+    el("text",{x:225,y:y+4,"text-anchor":"end",fill:"var(--muted)","font-size":12},s,fmt(n));
+    el("text",{x:300,y:y+4,"text-anchor":"end",fill:"var(--fg)","font-size":12},s,br(t,1)+"%");
+    if(rr===null){tip(el("path",{d:`M${x(1)} ${y-7} L${x(1)+7} ${y} L${x(1)} ${y+7} L${x(1)-7} ${y} Z`,fill:"var(--taupe)"},s),`${nome}: referência`);return;}
+    if(rr===0){el("text",{x:x(lo)+4,y:y+4,fill:"var(--muted)","font-size":12},s,"0 casos: sem intervalo");return;}
+    const hh=(h===null||Number.isNaN(h)||h===undefined)?hi:Math.min(h,hi);
+    el("line",{x1:x(Math.max(l,lo)),x2:x(hh),y1:y,y2:y,stroke:"var(--marrom)","stroke-width":2.5},s);
+    tip(el("circle",{cx:x(Math.min(Math.max(rr,lo),hi)),cy:y,r:6,fill:(l>1||h<1)?"var(--mark)":"var(--grey)",stroke:"var(--fg)","stroke-width":1},s),`${nome}: RR ${br(rr)} (IC 95% ${br(l)} a ${h?br(h):"—"})`);});
+  $("forest-txt").textContent=LEIA[k];
+}
+$("var-sel").addEventListener("change",forest); forest();
+
+/* valor-p */
+function Phi(z){const t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2);const p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p;}
+function pval(){const f=+$("s-n").value, F=PP.F, n1=F.n1*f, n0=F.n0*f, a=F.a*f, c=F.c*f;
+  const p1=a/n1,p0=c/n0,pp=(a+c)/(n1+n0), z=(p1-p0)/Math.sqrt(pp*(1-pp)*(1/n1+1/n0)), p=2*(1-Phi(Math.abs(z)));
+  const ep=Math.sqrt(1/a-1/n1+1/c-1/n0), rr=p1/p0;
+  $("o-n").textContent=Math.round(f*100)+"%"; $("pv-n").textContent=fmt(Math.round(n1+n0));
+  $("pv-ic").textContent=`${br(Math.exp(Math.log(rr)-1.96*ep))} a ${br(Math.exp(Math.log(rr)+1.96*ep))}`;
+  $("pv-p").textContent=p<0.0001?"< 0,0001":br(p,p<0.01?4:3);
+  $("pv-p").style.color=p<0.05?"var(--accent)":"var(--fg)";}
+$("s-n").addEventListener("input",pval); pval();
+
+/* municípios */
+(function(){const s=$("g-mun"),L=60,Rr=740,T=16,B=280, xl=v=>L+(Math.log10(v)-2)/(Math.log10(20000)-2)*(Rr-L), y=v=>B-v/0.6*(B-T);
+  [0,0.1,0.2,0.3,0.4,0.5,0.6].forEach(v=>{el("line",{x1:L,x2:Rr,y1:y(v),y2:y(v),stroke:"var(--line)"},s);el("text",{x:L-8,y:y(v)+4,"text-anchor":"end",fill:"var(--muted)","font-size":12},s,Math.round(v*100)+"%");});
+  [100,300,1000,3000,10000].forEach(v=>el("text",{x:xl(v),y:B+18,"text-anchor":"middle",fill:"var(--muted)","font-size":12},s,fmt(v)));
+  el("text",{x:(L+Rr)/2,y:B+38,"text-anchor":"middle",fill:"var(--muted)","font-size":12},s,"internações no município (escala log)");
+  el("line",{x1:L,x2:Rr,y1:y(0.1244),y2:y(0.1244),stroke:"var(--accent)","stroke-dasharray":"5 4","stroke-width":1.5},s);
+  PP.M.forEach(([n,N,k])=>{const t=k/N,dest=n==="Petrolina"||n==="Recife";
+    tip(el("circle",{cx:xl(N),cy:y(t),r:dest?7:4.5,fill:n==="Petrolina"?"var(--mark)":"var(--marrom)","fill-opacity":dest?1:.55,stroke:dest?"var(--fg)":"none"},s),`${n}: ${br(t*100,1)}% de ${fmt(N)} internações`);
+    if(dest)el("text",{x:xl(N)-10,y:y(t)+4,"text-anchor":"end",fill:"var(--fg)","font-size":13,"font-weight":700},s,n);});})();
+
+/* confundimento */
+function conf(k){document.querySelectorAll("[data-e]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.e===k));
+  const c=CF[k], s=$("g-conf"); clear(s); const L=110,Rr=640,max=55, x=v=>L+v/max*(Rr-L);
+  [["Pardas",c.t_p,c.n_p,"var(--mark)"],["Brancas",c.t_b,c.n_b,"var(--marrom)"]].forEach(([nm,t,n,cor],i)=>{const y=20+i*60;
+    el("text",{x:L-10,y:y+24,"text-anchor":"end",fill:"var(--fg)","font-size":15,"font-weight":700},s,nm);
+    tip(el("rect",{x:L,y,width:x(t)-L,height:36,rx:4,fill:cor},s),`${nm}: ${br(t,1)}% de ${fmt(n)}`);
+    el("text",{x:x(t)+8,y:y+24,fill:"var(--fg)","font-size":14,"font-weight":700},s,br(t,1)+"%");
+    el("text",{x:752,y:y+24,"text-anchor":"end",fill:"var(--muted)","font-size":12},s,fmt(n)+" internações");});
+  $("conf-leg").textContent=`Proporção com desfecho grave. RR pardas ÷ brancas: ${br(c.rr)}. Ajustado por município (Mantel-Haenszel): ${br(CF.mh)}.`;}
+document.querySelectorAll("[data-e]").forEach(b=>b.addEventListener("click",()=>conf(b.dataset.e))); conf("todas");
+</script>
+</body>
+</html>

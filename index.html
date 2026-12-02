@@ -153,7 +153,7 @@ const MATS = [
   {n:"3", proj:"ien", t:"O jogo por dentro", d:"A arquitetura do jogo e o formato dos dados que ele gera.", tipo:"p", pdf:"pdfs/o-jogo-por-dentro.pdf", pag:7, ver:"Versão 1.1 · novembro de 2026"},
   {n:"3-apoio", proj:"ien", num:"3", apoio:true, t:"Apoio às atividades", d:"Acompanha o material O jogo por dentro. Orientações para fazer as atividades, sem as respostas.", tipo:"p", pdf:"pdfs/o-jogo-por-dentro-apoio.pdf", pag:3, ver:"Versão 1.1 · novembro de 2026"},
   {n:"pe-2", num:"2", proj:"pe", t:"Documento de estudo: pré-eclâmpsia e desfecho grave", d:"A pré-eclâmpsia, a internação no SUS e por que prever quem vai precisar de UTI.", tipo:"p", pdf:"pdfs/documento-de-estudo-pre-eclampsia.pdf", pag:12, ver:"Versão 1.0 · dezembro de 2026"},
-  {n:"pe-3", num:"3", proj:"pe", t:"Os dados do SIH por dentro", d:"O Sistema de Informações Hospitalares: a AIH, os campos que ela registra e os códigos CID.", tipo:"p", st:"prep"},
+  {n:"pe-3", num:"3", proj:"pe", t:"Os dados do SIH por dentro", d:"O Sistema de Informações Hospitalares: a AIH, os campos que ela registra e os códigos CID.", tipo:"p", pdf:"pdfs/os-dados-do-sih-por-dentro.pdf", pag:8, ver:"Versão 1.0 · dezembro de 2026"},
   {n:"4", t:"Do problema à pergunta de pesquisa", d:"Como sair de um tema amplo e chegar a uma pergunta que a pesquisa consegue responder.", tipo:"g", st:"rev"},
   {n:"5", t:"Como buscar e ler artigos", d:"Onde procurar, como montar a busca, a literatura cinzenta e a leitura crítica de artigos.", tipo:"g", pdf:"pdfs/como-buscar-e-ler-artigos.pdf", pag:10, ver:"Versão 1.1 · novembro de 2026"},
   {n:"5-apoio", num:"5", apoio:true, t:"Apoio às atividades", d:"Acompanha o material Como buscar e ler artigos. Orientações para fazer as atividades, sem as respostas.", tipo:"g", pdf:"pdfs/como-buscar-e-ler-artigos-apoio.pdf", pag:8, ver:"Versão 1.1 · novembro de 2026"},
@@ -170,8 +170,9 @@ const MATS = [
   {n:"13", proj:"ien", t:"Interpretar os resultados", d:"Transformar números em conclusões e reconhecer as limitações.", tipo:"p", st:"prep"},
   {n:"14", proj:"ien", t:"Trabalhar com um LLM na análise de dados", d:"Como pedir, dar contexto, dividir tarefas, guardar decisões e revisar respostas ao usar um LLM com a base de treino.", tipo:"p", pdf:"pdfs/trabalhar-com-um-llm-na-analise.pdf", pag:7, ver:"Versão 1.3 · novembro de 2026"},
   {n:"relatorio", proj:"ien", t:"Relatório da base de treino", d:"Os resultados dos materiais deste bloco, com gráficos interativos e o código de cada análise.", tipo:"p", pdf:"relatorio-base-de-treino.html", info:"Página interativa · abre no navegador"},
-  {n:"pe-8", num:"8", proj:"pe", t:"Conhecer os dados", d:"Como a base foi criada, passo a passo, e o que ela mostra: internações por ano, grupos de CID, idade, raça/cor e municípios.", tipo:"p", st:"prep"},
-  {n:"pe-9", num:"9", proj:"pe", t:"Perguntas aos dados", d:"Fatores associados ao desfecho grave: taxas, risco relativo e razão de chances.", tipo:"p", st:"prep"},
+  {n:"pe-8", num:"8", proj:"pe", t:"Conhecer os dados", d:"Como a base foi criada, passo a passo, e o que ela mostra: internações por ano, grupos de CID, idade, raça/cor e municípios.", tipo:"p", pdf:"pdfs/conhecer-os-dados-pre-eclampsia.pdf", pag:10, ver:"Versão 1.0 · dezembro de 2026"},
+  {n:"pe-9", num:"9", proj:"pe", t:"Perguntas aos dados", d:"Fatores associados ao desfecho grave: taxas, risco relativo e razão de chances.", tipo:"p", pdf:"pdfs/perguntas-aos-dados-pre-eclampsia.pdf", pag:10, ver:"Versão 1.0 · dezembro de 2026"},
+  {n:"pe-relatorio", proj:"pe", t:"Relatório da base de pré-eclâmpsia", d:"Os resultados dos materiais deste bloco, com gráficos interativos e o código de cada análise.", tipo:"p", pdf:"relatorio-pre-eclampsia.html", info:"Página interativa · abre no navegador"},
   {n:"pe-10", num:"10", proj:"pe", t:"Qualidade dos dados", d:"Raça/cor ignorada, mudanças de codificação, episódios duplicados e o que fazer com eles.", tipo:"p", st:"prep"},
   {n:"pe-11", num:"11", proj:"pe", t:"Prever o desfecho grave", d:"Modelos de predição com scikit-learn, vazamento de informação e métricas para classes desbalanceadas.", tipo:"p", st:"prep"},
   {n:"pe-12", num:"12", proj:"pe", t:"Gráficos", d:"Escolher e construir a figura certa para cada resultado.", tipo:"p", st:"prep"},
@@ -184,7 +185,7 @@ const MATS = [
 const GRUPOS = [
   {t:"Para começar", d:{ien:"Quem somos, o problema que o projeto estuda e como o jogo funciona.", pe:"Quem somos, o problema que o projeto estuda e de onde vêm os dados."}, ns:["1","2","2-apoio","3","3-apoio","pe-2","pe-3"]},
   {t:"Para pesquisar", d:"A pergunta de pesquisa, a busca e a leitura de artigos e a ética na pesquisa com pessoas e no uso de LLMs.", ns:["4","5","5-apoio","6","6b"]},
-  {t:"Para analisar os dados", d:{ien:"Do ambiente de trabalho à interpretação dos resultados, em Python, com a base de treino.", pe:"Da descrição da base à predição e à interpretação dos resultados, em Python, com a base do SIH."}, rec:{ien:"base", pe:"pe-base"}, rec2:{ien:"relatorio"}, ns:["7","8","9","10","11","12","13","14","pe-8","pe-9","pe-10","pe-11","pe-12","pe-13","pe-14"]},
+  {t:"Para analisar os dados", d:{ien:"Do ambiente de trabalho à interpretação dos resultados, em Python, com a base de treino.", pe:"Da descrição da base à predição e à interpretação dos resultados, em Python, com a base do SIH."}, rec:{ien:"base", pe:"pe-base"}, rec2:{ien:"relatorio", pe:"pe-relatorio"}, ns:["7","8","9","10","11","12","13","14","pe-8","pe-9","pe-10","pe-11","pe-12","pe-13","pe-14"]},
   {t:"Para escrever e apresentar", d:"Como transformar os resultados em texto, apresentá-los e escrever bons prompts.", ns:["15","16","17"]}
 ];
 /* ações de um material: PDF disponível (abre em nova aba) ou situação */
