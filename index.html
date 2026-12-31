@@ -144,7 +144,7 @@ footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);display
 /* Para publicar um material aprovado: preencha pdf (nome fixo, sem versão), pag e ver (ex.: "Versão 1.0 · outubro de 2026").
    proj: "ien" (Isso é normal?) ou "pe" (pré-eclâmpsia, sophIA); sem proj = material geral, aparece nos dois. */
 const PROJ = {
-  ien:{nome:"Isso é normal?", cor:"var(--ien)", hash:"isso-e-normal", desc:"Jogo educativo sobre endometriose. Os dados de treino são simulados, no formato do jogo."},
+  ien:{nome:"Isso é normal?", cor:"var(--ien)", hash:"isso-e-normal", desc:"Jogo educativo sobre endometriose. A base de dados da trilha é simulada, no formato do jogo."},
   pe:{nome:"sophIA", cor:"var(--sophia)", hash:"pre-eclampsia", desc:"Predição de desfecho grave (UTI ou óbito) em internações por pré-eclâmpsia no SUS, com dados públicos do SIH de Pernambuco."}
 };
 const MATS = [
@@ -160,18 +160,18 @@ const MATS = [
   {n:"5-apoio", num:"5", apoio:true, t:"Apoio às atividades", d:"Acompanha o material Como buscar e ler artigos. Orientações para fazer as atividades, sem as respostas.", tipo:"g", pdf:"pdfs/como-buscar-e-ler-artigos-apoio.pdf", pag:8, ver:"Versão 1.1 · novembro de 2026"},
   {n:"6", t:"Ética em pesquisa com pessoas", d:"Consentimento, proteção de dados e o papel do Comitê de Ética em Pesquisa.", tipo:"g", st:"prep"},
   {n:"6b", t:"Ética na pesquisa assistida por LLMs", d:"Riscos do uso de LLMs na pesquisa, o freio ético e um protocolo adaptado do curso CR835 (UnB).", tipo:"g", pdf:"pdfs/etica-na-pesquisa-com-llms.pdf", pag:10, ver:"Versão 1.1 · novembro de 2026"},
-  {n:"base", proj:"ien", t:"Base de treino", d:"Dados simulados no formato do jogo, usados em todos os materiais deste bloco.", tipo:"p", pdf:"dados/isso-e-normal-base-de-treino.jsonl", info:"JSONL · 516 registros · setembro de 2026"},
+  {n:"base", proj:"ien", t:"Base simulada", d:"Dados gerados por computador, no formato do jogo, usados em todos os materiais deste bloco.", tipo:"p", pdf:"dados/isso-e-normal-base-simulada.jsonl", info:"JSONL · 516 registros · setembro de 2026"},
   {n:"pe-base", proj:"pe", t:"Base de pré-eclâmpsia (SIH/SUS)", d:"Internações por pré-eclâmpsia de residentes de Pernambuco, 2016–2025. Dados públicos do DATASUS, sem o número da AIH e sem a data exata.", tipo:"p", pdf:"dados/sophia-pre-eclampsia-sih-pe-2016-2025.csv", info:"CSV · 63.291 internações · 17 colunas"},
   {n:"pe-codigo", proj:"pe", ico:"py", t:"Código que gerou a base", d:"Os scripts em Python que baixam os arquivos do SIH com o PySUS, aplicam as regras da metodologia e montam a base de modelagem.", tipo:"p", links:[["Baixar do SIH","codigo/sih_sindromes_hipertensivas_PE.py"],["Montar a base","codigo/preparar_base_modelo.py"]], info:"Python · 2 scripts"},
-  {n:"7", proj:"ien", t:"Preparar o ambiente", d:"Google Colab e Python: criar o notebook, carregar a base e organizar o trabalho.", tipo:"p", pdf:"pdfs/preparar-o-ambiente.pdf", pag:6, ver:"Versão 1.2 · novembro de 2026"},
-  {n:"8", proj:"ien", t:"Conhecer os dados", d:"Descrever a base: tamanho, tipos de evento, campos e valores ausentes.", tipo:"p", pdf:"pdfs/conhecer-os-dados.pdf", pag:5, ver:"Versão 1.1 · novembro de 2026"},
-  {n:"9", proj:"ien", t:"Perguntas aos dados", d:"O mapa das perguntas que os dados permitem responder, com engajamento, desempenho e os limites da base.", tipo:"p", pdf:"pdfs/perguntas-aos-dados.pdf", pag:9, ver:"Versão 1.1 · novembro de 2026"},
+  {n:"7", proj:"ien", t:"Preparar o ambiente", d:"Google Colab e Python: criar o notebook, carregar a base e organizar o trabalho.", tipo:"p", pdf:"pdfs/preparar-o-ambiente.pdf", pag:6, ver:"Versão 1.3 · dezembro de 2026"},
+  {n:"8", proj:"ien", t:"Conhecer os dados", d:"Descrever a base: tamanho, tipos de evento, campos e valores ausentes.", tipo:"p", pdf:"pdfs/conhecer-os-dados.pdf", pag:5, ver:"Versão 1.2 · dezembro de 2026"},
+  {n:"9", proj:"ien", t:"Perguntas aos dados", d:"O mapa das perguntas que os dados permitem responder, com engajamento, desempenho e os limites da base.", tipo:"p", pdf:"pdfs/perguntas-aos-dados.pdf", pag:9, ver:"Versão 1.2 · dezembro de 2026"},
   {n:"10", proj:"ien", t:"Qualidade dos dados", d:"Encontrar e tratar problemas na base antes de concluir algo.", tipo:"p", st:"prep"},
   {n:"11", proj:"ien", t:"As cartas por dentro", d:"Dificuldade e discriminação das cartas, tipos de erro, comparações na mesma pessoa e perfis de jogadoras.", tipo:"p", st:"prep"},
   {n:"12", proj:"ien", t:"Gráficos", d:"Escolher e construir a figura certa para cada resultado.", tipo:"p", st:"prep"},
   {n:"13", proj:"ien", t:"Interpretar os resultados", d:"Transformar números em conclusões e reconhecer as limitações.", tipo:"p", st:"prep"},
-  {n:"14", proj:"ien", t:"Trabalhar com um LLM na análise de dados", d:"Como pedir, dar contexto, dividir tarefas, guardar decisões e revisar respostas ao usar um LLM com a base de treino.", tipo:"p", pdf:"pdfs/trabalhar-com-um-llm-na-analise.pdf", pag:7, ver:"Versão 1.3 · novembro de 2026"},
-  {n:"relatorio", proj:"ien", t:"Relatório da base de treino", d:"Os resultados dos materiais deste bloco, com gráficos interativos e o código de cada análise.", tipo:"p", pdf:"relatorio-base-de-treino.html", info:"Página interativa · abre no navegador"},
+  {n:"14", proj:"ien", t:"Trabalhar com um LLM na análise de dados", d:"Como pedir, dar contexto, dividir tarefas, guardar decisões e revisar respostas ao usar um LLM com a base simulada.", tipo:"p", pdf:"pdfs/trabalhar-com-um-llm-na-analise.pdf", pag:7, ver:"Versão 1.4 · dezembro de 2026"},
+  {n:"relatorio", proj:"ien", t:"Relatório da base simulada", d:"Os resultados dos materiais deste bloco, com gráficos interativos e o código de cada análise.", tipo:"p", pdf:"relatorio-base-simulada.html", info:"Página interativa · abre no navegador"},
   {n:"pe-8", num:"8", proj:"pe", t:"Conhecer os dados", d:"Como a base foi criada, passo a passo, e o que ela mostra: internações por ano, grupos de CID, idade, raça/cor e municípios.", tipo:"p", pdf:"pdfs/conhecer-os-dados-pre-eclampsia.pdf", pag:11, ver:"Versão 1.1 · dezembro de 2026"},
   {n:"pe-9", num:"9", proj:"pe", t:"Perguntas aos dados", d:"Fatores associados ao desfecho grave: taxas, risco relativo e razão de chances.", tipo:"p", pdf:"pdfs/perguntas-aos-dados-pre-eclampsia.pdf", pag:10, ver:"Versão 1.0 · dezembro de 2026"},
   {n:"pe-relatorio", proj:"pe", t:"Relatório da base de pré-eclâmpsia", d:"Os resultados dos materiais deste bloco, com gráficos interativos e o código de cada análise.", tipo:"p", pdf:"relatorio-pre-eclampsia.html", info:"Página interativa · abre no navegador"},
@@ -182,12 +182,12 @@ const MATS = [
   {n:"pe-14", num:"14", proj:"pe", t:"Trabalhar com um LLM na análise de dados", d:"Como usar um LLM com segurança ao analisar a base do SIH.", tipo:"p", st:"prep"},
   {n:"15", t:"Da análise ao resumo científico", d:"Como transformar os resultados da análise num resumo científico.", tipo:"g", st:"prep"},
   {n:"16", t:"Apresentar a pesquisa", d:"Guia para pôster e slides, com modelos no visual do projeto.", tipo:"g", st:"prep"},
-  {n:"17", t:"Como escrever prompts eficazes para escrita científica", d:"Os elementos de um bom prompt, a entrevista guiada e um exercício com prompts do projeto.", tipo:"g", pdf:"pdfs/como-escrever-prompts-eficazes.pdf", pag:5, ver:"Versão 1.2 · novembro de 2026"}
+  {n:"17", t:"Como escrever prompts eficazes para escrita científica", d:"Os elementos de um bom prompt, a entrevista guiada e um exercício com prompts do projeto.", tipo:"g", pdf:"pdfs/como-escrever-prompts-eficazes.pdf", pag:5, ver:"Versão 1.3 · dezembro de 2026"}
 ];
 const GRUPOS = [
   {t:"Para começar", d:{ien:"Quem somos, o problema que o projeto estuda e como o jogo funciona.", pe:"Quem somos, o problema que o projeto estuda e de onde vêm os dados."}, ns:["1","2","2-apoio","3","3-apoio","pe-2","pe-3"]},
   {t:"Para pesquisar", d:"A pergunta de pesquisa, a busca e a leitura de artigos e a ética na pesquisa com pessoas e no uso de LLMs.", ns:["4","5","5-apoio","6","6b"]},
-  {t:"Para analisar os dados", d:{ien:"Do ambiente de trabalho à interpretação dos resultados, em Python, com a base de treino.", pe:"Da descrição da base à predição e à interpretação dos resultados, em Python, com a base do SIH."}, rec:{ien:"base", pe:["pe-base","pe-codigo"]}, rec2:{ien:"relatorio", pe:"pe-relatorio"}, ns:["7","8","9","10","11","12","13","14","pe-8","pe-9","pe-10","pe-11","pe-12","pe-13","pe-14"]},
+  {t:"Para analisar os dados", d:{ien:"Do ambiente de trabalho à interpretação dos resultados, em Python, com a base simulada.", pe:"Da descrição da base à predição e à interpretação dos resultados, em Python, com a base do SIH."}, rec:{ien:"base", pe:["pe-base","pe-codigo"]}, rec2:{ien:"relatorio", pe:"pe-relatorio"}, ns:["7","8","9","10","11","12","13","14","pe-8","pe-9","pe-10","pe-11","pe-12","pe-13","pe-14"]},
   {t:"Para escrever e apresentar", d:"Como transformar os resultados em texto, apresentá-los e escrever bons prompts.", ns:["15","16","17"]}
 ];
 /* ações de um material: PDF disponível (abre em nova aba) ou situação */
